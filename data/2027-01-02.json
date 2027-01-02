@@ -210,10 +210,10 @@
   ]
  },
  "videos": [
-  {"title": "은행 최초 코어뱅킹 MSA 전환기 (SLASH 23)", "url": "https://www.youtube.com/watch?v=amTJyIE1wO0", "channel": "토스", "why": "은행의 심장인 코어뱅킹을 작은 서비스로 나눈 과정을 개발자가 직접 설명해요."},
-  {"title": "\"또 멈췄어?\" 금융권 전산장애 카뱅 '최다'·우리 '최장'", "url": "https://www.youtube.com/watch?v=9lrZLHt0yiU", "channel": "연합뉴스TV", "why": "오늘의 전산 지식과 이어서 보기 좋은 뉴스예요."},
-  {"title": "이해하면 인생이 바뀌는 TCP 송/수신 원리", "url": "https://www.youtube.com/watch?v=K9L9YZhEjC0", "why": "포트 번호만 외우지 말고 데이터가 오가는 원리까지 잡아 보세요."},
-  {"title": "[네트워크 기초 강의] 31강. TCP와 UDP", "url": "https://www.youtube.com/watch?v=d6pUy1Z56h8", "why": "포트 표에 나오는 TCP와 UDP가 어떻게 다른지 배울 수 있어요."}
+  {"title": "언론에 알려진 것보다 심각하다는 한국의 해킹 상황ㅣ지식인 클래스 EP.46 (김승주 교수)", "url": "https://www.youtube.com/watch?v=L9g9jfEOakA", "channel": "지식인사이드", "views": "조회수 73만 회", "why": "요즘 해킹이 얼마나 심각한지 보안 전공 교수가 이야기해요. 29분."},
+  {"title": "매일 일어나는 연쇄 해킹사건의 범인", "url": "https://www.youtube.com/watch?v=oi4XF8gjonE", "channel": "코딩애플", "views": "조회수 77만 회", "why": "최근 이어진 해킹 사건을 5분 만에 훑어볼 수 있어요."},
+  {"title": "세계 최고의 프롬프팅 방식", "url": "https://www.youtube.com/watch?v=iByqWhCRfhc", "channel": "현우쌤", "views": "조회수 158만 회", "why": "AI에게 일을 잘 시키는 질문법을 다룬 영상이에요. 7분."},
+  {"title": "은행 최초 코어뱅킹 MSA 전환기 (SLASH 23)", "url": "https://www.youtube.com/watch?v=amTJyIE1wO0", "channel": "토스", "why": "인기 순위와 별개로 골랐어요. 은행의 심장인 코어뱅킹을 작은 서비스로 나눈 과정이에요."}
  ],
  "reposNote": "최근 새로 나와 별을 많이 받은 것",
  "repos": [

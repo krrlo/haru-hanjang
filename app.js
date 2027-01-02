@@ -116,7 +116,7 @@ async function dayView(date, seg) {
       section('it', pick(i => i.category === 'IT' && i.tag !== '보안'),
         security.length ? block('보안 뉴스', null, security) : null,
         data.lesson ? block('은행 전산 지식 하나', null, lessonView(data.lesson)) : null,
-        data.videos ? block('볼 만한 유튜브', null, h('ul', { class: 'videos' }, data.videos.map(videoView))) : null,
+        data.videos ? block('인기 IT 유튜브', null, h('ul', { class: 'videos' }, data.videos.map(videoView))) : null,
         data.repos ? block('깃허브에서 뜨는 프로젝트', data.reposNote, h('ul', { class: 'repos' }, data.repos.map(repoView))) : null),
       section('eco', pick(i => i.category === '경제')),
       data.issues.some(i => i.category === '뉴스') || tab === 'news' ? section('news', pick(i => i.category === '뉴스').concat(data.issues.some(i => i.category === '뉴스') ? [] : h('p', { class: 'note' }, '이날은 이 분야 소식이 없어요.'))) : null));
