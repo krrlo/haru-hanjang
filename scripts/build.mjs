@@ -12,14 +12,23 @@ for (const f of files) {
   for (const x of d.figures ?? []) if (!str(x.name) || !str(x.value) || !/^[▲▼-]/.test(x.change ?? '')) bad(`figures 형식: ${JSON.stringify(x)}`);
   if (!d.issues?.length) { bad('issues가 비었어요'); continue; }
   const ids = new Set();
+  if (d.brief && !(d.brief.length && d.brief.every(str))) bad('brief는 문장 배열');
+  if (d.lesson) {
+    const l = d.lesson;
+    if (!str(l.title) || !str(l.summary) || !l.body?.every(str) || !Array.isArray(l.terms)) bad('lesson에 title, summary, body, terms가 필요해요');
+    else for (const t of l.terms) { if (!l.body.join('\n').includes(t.name)) bad(`lesson 용어 "${t.name}"이 본문에 없어요`); else if (!terms.has(t.name)) terms.set(t.name, { ...t, date, issue: 'it' }); }
+  }
+  for (const v of d.videos ?? []) if (!/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(v.url ?? '') || !str(v.title) || !str(v.why)) bad(`videos 형식: ${v.url}`);
+  for (const r of d.repos ?? []) if (!/^[\w.-]+\/[\w.-]+$/.test(r.name ?? '') || !Number.isInteger(r.stars) || !str(r.desc)) bad(`repos 형식: ${r.name}`);
   for (const it of d.issues) {
     const at = m => bad(`[${it.id}] ${m}`);
     if (!/^[a-z0-9-]+$/.test(it.id ?? '') || ids.has(it.id)) at('id는 겹치지 않는 영문 소문자·숫자·-');
     ids.add(it.id);
-    if (!['IT', '경제'].includes(it.category)) at('category는 IT 또는 경제');
+    if (!['IT', '경제', '뉴스'].includes(it.category)) at('category는 IT, 경제, 뉴스 중 하나');
+    if (it.bank !== undefined && !str(it.bank)) at('bank가 비었어요');
     for (const k of ['title', 'summary']) if (!str(it[k])) at(`${k} 없음`);
     for (const k of ['what', 'why']) if (!Array.isArray(it[k]) || !it[k].length || !it[k].every(str)) at(`${k}는 문단 배열`);
-    const text = [...(it.what ?? []), ...(it.why ?? []), it.watch ?? ''].join('\n');
+    const text = [...(it.what ?? []), ...(it.why ?? []), it.bank ?? '', it.watch ?? ''].join('\n');
     if (!Array.isArray(it.terms)) at('terms 배열 없음');
     else for (const t of it.terms) {
       if (!str(t.name) || !str(t.desc)) at('용어 이름이나 뜻이 비었어요');

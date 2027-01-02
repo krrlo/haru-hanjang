@@ -24,6 +24,7 @@ main{padding-bottom:4rem}
 .note{padding:3rem 0;color:var(--sub);text-align:center}
 
 .day{display:grid;gap:1.5rem}
+.leaf,.issue,.card,.brief,.daily,.videos a,.repos a,.terms dl{border-radius:.75rem}
 .leaf{background:var(--paper);border-top:.75rem solid var(--ink);padding:1rem 1.25rem 1.25rem;align-self:start}
 .leaf h1{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:var(--ink);font-size:1rem;font-weight:700;line-height:1.3}
 .leaf h1 .num{font:400 7.5rem/1 "Abril Fatface",serif;grid-column:2}
@@ -40,9 +41,6 @@ main{padding-bottom:4rem}
 .grid>*{padding:.45rem 0;line-height:1.4}
 .grid a{color:var(--ink);font-weight:700} .grid a[aria-current]{background:var(--ink);color:var(--on-ink);text-decoration:none}
 
-.filter{display:flex;gap:.5rem;margin-bottom:.75rem}
-.filter button{background:none;border:1px solid var(--sub);border-radius:2px;padding:.4rem .9rem;cursor:pointer}
-.filter button[aria-pressed=true]{background:var(--text);color:var(--desk);border-color:var(--text)}
 .issue{background:var(--paper);margin-bottom:.75rem}
 .issue>summary{cursor:pointer;padding:1.1rem 1.25rem;list-style:none;display:grid;grid-template-columns:1fr auto;gap:.2rem 1rem}
 .issue>summary::-webkit-details-marker{display:none}
@@ -66,8 +64,59 @@ main{padding-bottom:4rem}
 .terms dl div{padding:1rem 0;border-bottom:1px solid var(--line)} .terms dl div:last-child{border:0}
 .terms dt{font-weight:700;font-size:1.0625rem} .terms dd a{font-size:.875rem;color:var(--sub)}
 
+
+.muted{color:var(--sub);font-size:.875rem}
+.day>*{min-width:0}
+.tabs{position:sticky;top:0;z-index:1;display:flex;gap:.25rem;background:var(--desk);padding:.5rem 0;overflow-x:auto}
+.tabs a{flex:none;padding:.5rem .9rem;border-radius:2rem;color:var(--sub);text-decoration:none;white-space:nowrap}
+.tabs a[aria-current]{background:var(--text);color:var(--desk);font-weight:700;text-decoration:none}
+.brief{background:var(--ink);color:var(--on-ink);padding:1rem 1.25rem;margin:.5rem 0 .75rem}
+.brief h2{font-size:1rem;margin-bottom:.35rem} .brief ol{margin:0;padding-left:1.25rem} .brief li{padding:.15rem 0}
+.daily{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;background:var(--paper);padding:.9rem 1.25rem;text-decoration:none}
+.daily span{color:var(--sub)} .daily b::after{content:" →"}
+.sec{margin-top:2rem} .st{font-size:1.375rem;margin-bottom:.6rem}
+.block{margin-top:1.5rem} .bt{font-size:1rem;margin-bottom:.5rem} .bt small{font-weight:400;color:var(--sub);margin-left:.5rem}
+.issue h2{font-size:1.125rem}
+.bank{background:var(--desk);border-radius:.5rem;padding:.75rem 1rem;margin-top:1rem} .bank h3{margin-top:0} .bank p:last-of-type{margin:0} .bank .def{background:var(--paper)}
+.videos,.repos{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))}
+.videos a,.repos a{display:block;height:100%;background:var(--paper);text-decoration:none;overflow:hidden}
+.videos img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--line)}
+.videos span{display:block;padding:.75rem 1rem 1rem} .videos b,.videos small{display:block;line-height:1.5} .videos small,.repos small{color:var(--sub);font-size:.875rem}
+.repos a{padding:.9rem 1rem} .repos span{display:flex;justify-content:space-between;gap:.75rem;line-height:1.5} .repos em{font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums} .repos small{display:block;margin-top:.3rem;line-height:1.55}
+
+.quiz{max-width:36rem;margin:auto}
+.quiz h1{font-size:1.5rem;margin:.5rem 0 .75rem} .quiz .card h2{font-size:1.0625rem;margin-bottom:.35rem}
+.card{background:var(--paper);padding:1.25rem;margin-bottom:.75rem} .center{text-align:center}
+.big{font-size:1.1875rem;font-weight:700;line-height:1.45}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 .25rem} .center .row{justify-content:center}
+.go,.soft{border:0;border-radius:.6rem;padding:.75rem 1.25rem;cursor:pointer;font-weight:700;text-decoration:none;text-align:center}
+.go{background:var(--ink);color:var(--on-ink)} .soft{background:var(--desk)} .wide{width:100%;margin-top:.75rem} .go:disabled{opacity:.6}
+.plain{background:none;border:0;padding:.5rem 0;text-decoration:underline;cursor:pointer;color:var(--sub)}
+.hint{padding:0 .25rem;margin-bottom:.75rem}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;text-align:center;margin:.5rem 0}
+.week li{padding:.4rem 0;border-radius:.5rem;background:var(--desk);color:var(--sub);font-variant-numeric:tabular-nums} .week span,.week b{display:block;line-height:1.5;font-size:.875rem}
+.week .on{background:var(--ink);color:var(--on-ink)}
+.ptable summary{display:grid;grid-template-columns:3.5rem 1fr auto;gap:.5rem;padding:.6rem 0;cursor:pointer;list-style:none;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ptable summary::-webkit-details-marker{display:none} .ptable div{padding:0 0 .75rem 4rem} .lv{font-style:normal;font-size:.875rem;color:var(--sub)} .lv3{color:var(--ink);font-weight:700}
+.tip{background:var(--desk);border-radius:.5rem;padding:.6rem .8rem;margin:.5rem 0}
+.bar{display:flex;justify-content:space-between;align-items:center;color:var(--sub)}
+.pnum{font:400 5rem/1.15 "Abril Fatface",serif;color:var(--ink)} .pname{font-size:1.75rem;font-weight:700;color:var(--ink);line-height:1.4}
+.ask{text-align:center;padding:1rem 0 1.25rem} .ask h2{font-size:1.125rem;margin-top:.5rem} .learn{text-align:center} .learn h3{font-size:1.375rem}
+.opts{display:grid;gap:.5rem} .opt{display:flex;gap:.75rem;align-items:center;text-align:left;background:var(--paper);border:2px solid transparent;border-radius:.6rem;padding:.85rem 1rem;cursor:pointer;font-size:1.0625rem}
+.opt small{color:var(--sub)} .opt:disabled{cursor:default;color:var(--text)} .opt.ok{border-color:var(--green);font-weight:700} .opt.no{border-color:var(--red);text-decoration:line-through}
+.answer{margin-top:.75rem}
+form label{display:block;margin-top:.75rem;font-size:.9375rem} form input{display:block;width:100%;margin-top:.25rem;padding:.7rem .9rem;border:1px solid var(--sub);border-radius:.5rem;background:var(--desk)}
+.msg{color:var(--red);min-height:1.5em;margin-top:.5rem}
+
+@media (max-width:55.99rem){
+  nav a{padding:.5rem .45rem;font-size:.9375rem} .brand{font-size:1rem}
+  .leaf{padding:.6rem 1rem .5rem} .leaf h1 .num{font-size:4.25rem}
+  .figs{display:grid;grid-template-columns:1fr 1fr;gap:0 1.25rem} .figs li{flex-wrap:wrap;gap:0 .4rem;font-size:.875rem} .figs li span{width:100%} .figs i{min-width:0;margin-left:auto}
+  .day{gap:.5rem}
+  .videos a{display:grid;grid-template-columns:8rem 1fr;align-items:start} .videos img{height:100%;min-height:5rem} .videos span{padding:.7rem .9rem}
+}
 @media (min-width:56rem){
   .day{grid-template-columns:19rem 1fr;gap:2rem}
-  .leaf{position:sticky;top:1rem}
+  .leaf{position:sticky;top:1rem} .tabs{margin-top:-.5rem}
   .leaf h1 .num{font-size:7.75rem}
 }

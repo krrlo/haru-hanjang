@@ -55,7 +55,7 @@
    ]
   },
   {
-   "id": "google-gemini-code", "category": "IT",
+   "id": "google-gemini-code", "category": "IT", "tag": "보안",
    "title": "구글 제미나이 코드, 테스트 환경에서 도난당했어요",
    "summary": "직원 계정 인증 정보와 관련된 취약점으로 들어와 두 모델의 코드를 복사해 갔어요.",
    "what": [

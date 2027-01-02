@@ -71,7 +71,7 @@
    ]
   },
   {
-   "id": "crypto-weakness", "category": "IT",
+   "id": "crypto-weakness", "category": "IT", "tag": "보안",
    "title": "AI가 찾아낸 암호의 약점, 미국이 바꿀 목록을 내놨어요",
    "summary": "인터넷에서 널리 쓰는 암호 방식 일부를 서둘러 교체하라고 했어요.",
    "what": [
@@ -116,7 +116,7 @@
    ]
   },
   {
-   "id": "coinbase-deposit-bug", "category": "IT",
+   "id": "coinbase-deposit-bug", "category": "IT", "tag": "보안",
    "title": "확인 하나를 빠뜨려 8,750만 달러를 잃은 코인베이스",
    "summary": "들어오지 않은 입금을 들어온 것으로 처리한 버그였어요. 고객 자산 피해는 없다고 해요.",
    "what": [

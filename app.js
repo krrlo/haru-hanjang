@@ -1,4 +1,6 @@
-'use strict';
+import { h } from './dom.js';
+import { quizView, loginView } from './quiz.js';
+import * as acc from './account.js';
 const app = document.getElementById('app');
 const WK = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
 const cache = {};
@@ -10,17 +12,6 @@ const parts = d => d.split('-').map(Number);
 const weekday = d => new Date(d + 'T00:00:00Z').getUTCDay();
 const md = d => { const [, m, n] = parts(d); return `${m}월 ${n}일`; };
 const ink = d => ({ 0: 'sun', 6: 'sat' })[weekday(d)] || '';
-
-// 글은 전부 텍스트로만 넣는다 (데이터에 태그가 섞여도 실행되지 않게)
-function h(tag, props = {}, ...kids) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (v != null && v !== false) el.setAttribute(k, v === true ? '' : v);
-  }
-  el.append(...kids.flat().filter(k => k != null));
-  return el;
-}
 
 // 본문에서 용어가 처음 나온 자리에 밑줄을 긋고, 누르면 바로 아래에 뜻을 펼친다
 function paragraph(text, terms, used) {
@@ -49,15 +40,19 @@ function paragraph(text, terms, used) {
   return [p, ...(p.defs || [])];
 }
 
+const sources = list => h('div', { class: 'src' }, '출처', h('ul', {}, list.map(s =>
+        h('li', {}, h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, `${s.name}: ${s.title}`), ` (${md(s.date)})`))));
+
 function issueView(it, open) {
   const used = new Set();
   const sec = (title, list) => [h('h3', {}, title), ...list.flatMap(x => paragraph(x, it.terms, used))];
   return h('details', { class: 'issue', id: it.id, 'data-cat': it.category, open },
-    h('summary', {}, h('h2', {}, it.title), h('p', { class: 'sum' }, h('b', {}, it.category), it.summary)),
+    h('summary', {}, h('h2', {}, it.title), h('p', { class: 'sum' }, it.tag ? h('b', {}, it.tag) : null, it.summary)),
     h('div', { class: 'body' },
-      sec('무슨 일이에요?', it.what), sec('왜 중요해요?', it.why), it.watch ? sec('다음에 볼 것', [it.watch]) : null,
-      h('div', { class: 'src' }, '출처', h('ul', {}, it.sources.map(s =>
-        h('li', {}, h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, `${s.name}: ${s.title}`), ` (${md(s.date)})`))))));
+      sec('무슨 일이에요?', it.what), sec('왜 중요해요?', it.why),
+      it.bank ? h('div', { class: 'bank' }, h('h3', {}, '은행 전산에서는'), paragraph(it.bank, it.terms, used)) : null,
+      it.watch ? sec('다음에 볼 것', [it.watch]) : null,
+      sources(it.sources)));
 }
 
 function monthView(date, days) {
@@ -71,29 +66,60 @@ function monthView(date, days) {
   return h('details', { class: 'month', open: matchMedia('(min-width:56rem)').matches }, h('summary', {}, `${m}월 달력에서 고르기`), h('div', { class: 'grid' }, cells));
 }
 
-async function dayView(date, issueId) {
+const TABS = { all: '한눈에', it: 'IT', eco: '경제·주식', news: '꼭 알 뉴스' };
+const CAT = { it: 'IT', eco: '경제', news: '뉴스' };
+const block = (title, note, ...kids) => h('div', { class: 'block' }, h('h3', { class: 'bt' }, title, note ? h('small', {}, note) : null), kids);
+
+function lessonView(l) {
+  const used = new Set();
+  return h('details', { class: 'issue' }, h('summary', {}, h('h2', {}, l.title), h('p', { class: 'sum' }, l.summary)),
+    h('div', { class: 'body' }, l.body.flatMap(x => paragraph(x, l.terms, used)),
+      l.sources?.length ? sources(l.sources) : null));
+}
+const videoView = v => {
+  const id = new URL(v.url).searchParams.get('v');
+  return h('li', {}, h('a', { href: v.url, target: '_blank', rel: 'noopener noreferrer' },
+    h('img', { src: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, alt: '', width: 320, height: 180, loading: 'lazy' }),
+    h('span', {}, h('b', {}, v.title), h('small', {}, [v.channel, v.views].filter(Boolean).join(' · ')), h('small', {}, v.why))));
+};
+const repoView = r => h('li', {}, h('a', { href: 'https://github.com/' + r.name, target: '_blank', rel: 'noopener noreferrer' },
+  h('span', {}, h('b', {}, r.name), h('em', {}, `★ ${r.stars.toLocaleString('ko-KR')}`)), h('small', {}, r.desc)));
+
+async function dayView(date, seg) {
   const days = (await get('index.json')).days;            // 최신 날짜가 앞
   date ||= days[0];
   const at = days.indexOf(date);
   if (at < 0) return h('p', { class: 'note' }, '이 날짜에는 발행된 이슈가 없어요. ', h('a', { href: '#/' }, '최신 이슈 보기'));
   const data = await get(date + '.json');
+  const tab = TABS[seg] ? seg : 'all', issueId = TABS[seg] ? null : seg;
   const [y, m, n] = parts(date), prev = days[at + 1], next = days[at - 1];
-  const list = h('div', {}, data.issues.map((it, i) => issueView(it, issueId ? it.id === issueId : i === 0)));
-  const buttons = ['전체', 'IT', '경제'].map(c => h('button', { type: 'button', 'aria-pressed': String(c === '전체'), onclick(e) {
-    buttons.forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget));
-    list.querySelectorAll('.issue').forEach(x => { x.hidden = c !== '전체' && x.dataset.cat !== c; });
-  } }, c));
+  const to = d => `#/${d}` + (tab === 'all' ? '' : '/' + tab);
   const move = f => ({ '▲': 'up', '▼': 'down' })[f.change[0]];
+  const pick = f => data.issues.filter(f).map(it => issueView(it, it.id === issueId));
+  const section = (key, ...kids) => tab === 'all' || tab === key ? h('section', { class: 'sec' }, h('h2', { class: 'st' }, TABS[key]), kids) : null;
+  const q = acc.summary(), solved = q.right + q.wrong;
   document.title = `${md(date)} IT·경제 이슈 · 하루 한 장`;
+  const security = pick(i => i.category === 'IT' && i.tag === '보안');
   return h('div', { class: 'day ' + ink(date) },
-    h('section', { class: 'leaf', 'aria-label': '날짜' },
-      h('h1', {}, h("span", {}, `${y}년`, h("br"), `${m}월`), h('span', { class: 'num' }, String(n)), h('span', { class: 'wk' }, WK[weekday(date)])),
-      data.figures?.length ? h('ul', { class: 'figs' }, data.figures.map(f => h('li', {}, h('span', {}, f.name), h('b', {}, f.value), h('i', { class: move(f) }, f.change)))) : null,
+    h('section', { class: 'leaf', 'aria-label': '날짜와 시세' },
+      h('h1', {}, h('span', {}, `${y}년`, h('br'), `${m}월`), h('span', { class: 'num' }, String(n)), h('span', { class: 'wk' }, WK[weekday(date)])),
+      data.figures?.length ? [h('ul', { class: 'figs' }, data.figures.map(f => h('li', {}, h('span', {}, f.name), h('b', {}, f.value), h('i', { class: move(f) }, f.change)))),
+        data.figuresNote ? h('p', { class: 'muted' }, data.figuresNote) : null] : null,
       h('div', { class: 'turn' },
-        prev ? h('a', { href: '#/' + prev }, `← ${md(prev)}`) : h('span', {}, '여기가 첫 장이에요'),
-        next ? h('a', { href: '#/' + next }, `${md(next)} →`) : null),
+        prev ? h('a', { href: to(prev) }, `← ${md(prev)}`) : h('span', {}, '여기가 첫 장이에요'),
+        next ? h('a', { href: to(next) }, `${md(next)} →`) : null),
       monthView(date, days)),
-    h('section', { 'aria-label': '이슈' }, h('div', { class: 'filter', role: 'group', 'aria-label': '분야' }, buttons), list));
+    h('div', {},
+      h('nav', { class: 'tabs', 'aria-label': '분야' }, Object.entries(TABS).map(([k, name]) => h('a', { href: `#/${date}` + (k === 'all' ? '' : '/' + k), 'data-keep': true, 'aria-current': k === tab && 'page' }, name))),
+      tab === 'all' && data.brief ? h('div', { class: 'brief' }, h('h2', {}, '오늘 이것만은'), h('ol', {}, data.brief.map(x => h('li', {}, x)))) : null,
+      tab === 'all' || tab === 'it' ? h('a', { class: 'daily', href: '#/quiz' }, h('b', {}, '오늘의 포트 퀴즈'), h('span', {}, solved ? `${q.right}개 맞힘, ${q.wrong}개 틀림` : '10문제, 아직 안 풀었어요')) : null,
+      section('it', pick(i => i.category === 'IT' && i.tag !== '보안'),
+        security.length ? block('보안 뉴스', null, security) : null,
+        data.lesson ? block('은행 전산 지식 하나', null, lessonView(data.lesson)) : null,
+        data.videos ? block('볼 만한 유튜브', null, h('ul', { class: 'videos' }, data.videos.map(videoView))) : null,
+        data.repos ? block('깃허브에서 뜨는 프로젝트', data.reposNote, h('ul', { class: 'repos' }, data.repos.map(repoView))) : null),
+      section('eco', pick(i => i.category === '경제')),
+      data.issues.some(i => i.category === '뉴스') || tab === 'news' ? section('news', pick(i => i.category === '뉴스').concat(data.issues.some(i => i.category === '뉴스') ? [] : h('p', { class: 'note' }, '이날은 이 분야 소식이 없어요.'))) : null));
 }
 
 async function termsView() {
@@ -110,18 +136,33 @@ async function termsView() {
     h('input', { type: 'search', placeholder: '용어 찾기', 'aria-label': '용어 찾기', oninput: e => draw(e.target.value.trim().toLowerCase()) }), dl, none);
 }
 
-let turn = 0;
-async function route() {
-  const me = ++turn;
+let turn = 0, loginNote = '';
+async function route(e) {
+  const me = ++turn, y = scrollY;
   const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
-  document.querySelectorAll('[data-nav]').forEach(x => x.dataset.nav === (a === 'terms' ? 'terms' : 'day') ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
+  const page = ['terms', 'quiz', 'login'].includes(a) ? a : 'day';
+  document.querySelectorAll('[data-nav]').forEach(x => x.dataset.nav === page ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
+  document.querySelector('[data-nav=login]').textContent = acc.user()?.name || '로그인';
   let view;
-  try { view = a === 'terms' ? await termsView() : await dayView(a, b); }
-  catch (e) { console.error(e); view = h('p', { class: 'note' }, '이슈를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); }
+  try {
+    view = page === 'quiz' ? quizView() : page === 'login' ? loginView(loginNote) : page === 'terms' ? await termsView() : await dayView(a, b);
+    if (page === 'quiz' || page === 'login') document.title = (page === 'quiz' ? '포트 외우기' : '로그인') + ' · 하루 한 장';
+    loginNote = '';
+  } catch (err) { console.error(err); view = h('p', { class: 'note' }, '이슈를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); }
   if (me !== turn) return;                                // 그사이 다른 화면으로 넘어갔으면 버린다
   app.replaceChildren(view);
-  const target = b && document.getElementById(b);
-  target ? target.scrollIntoView() : scrollTo(0, 0);
+  const target = b && document.getElementById(b), tabs = TABS[b] || keepTab ? app.querySelector('.tabs') : null;
+  keepTab = false;
+  if (target) target.scrollIntoView();
+  else if (tabs && e) scrollTo(0, Math.min(y, tabs.getBoundingClientRect().top + scrollY));   // 탭만 바꿨을 때는 달력까지 되돌아가지 않는다
+  else scrollTo(0, 0);
 }
+let keepTab = false;
+addEventListener('click', e => { if (e.target.closest?.('[data-keep]')) keepTab = true; });
 addEventListener('hashchange', route);
-route();
+
+const failed = await acc.consumeRedirect();
+if (failed) { loginNote = failed; history.replaceState(null, '', '#/login'); }
+await route();
+// 다른 기기의 기록을 받아 오면 숫자가 바뀌므로, 문제를 푸는 중이 아닐 때만 다시 그린다
+if (acc.user()) acc.sync().then(() => { if (!document.querySelector('.opts, .learn, .issue[open]')) route(true); }).catch(err => console.warn(err.message));

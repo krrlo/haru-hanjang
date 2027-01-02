@@ -92,7 +92,7 @@
    ]
   },
   {
-   "id": "37signals-key-leak", "category": "IT",
+   "id": "37signals-key-leak", "category": "IT", "tag": "보안",
    "title": "공개 코드에 실수로 넣은 키 하나, 7만 6천 계정 정보가 샜어요",
    "summary": "협업 도구 베이스캠프를 만든 37signals의 사고예요. 키는 1년 넘게 공개돼 있었어요.",
    "what": [
